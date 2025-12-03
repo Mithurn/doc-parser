@@ -197,9 +197,9 @@ async function extractPdfHeadingsAdvanced(pdfBuffer) {
       return null; // Fall back to text-based method
     }
     
-    // Load PDF document
+    // Load PDF document (pdfjs expects Uint8Array)
     const loadingTask = pdfjsLib.getDocument({
-      data: pdfBuffer,
+      data: new Uint8Array(pdfBuffer),
       useSystemFonts: true,
       verbosity: 0,
       isEvalSupported: false
@@ -525,23 +525,33 @@ app.post('/upload', upload.single('file'), async (req, res) => {
 
   try {
     if (fileExt === '.pdf') {
-      // Parse PDF
       const dataBuffer = await fs.readFile(filePath);
-      
-      // Try advanced font-size based extraction first
-      let headings = await extractPdfHeadingsAdvanced(dataBuffer);
-      
-      // If advanced method didn't work, fall back to text-based
-      if (!headings || headings.length === 0) {
-        const pdfData = await pdfParse(dataBuffer);
-        result.totalPages = pdfData.numpages || null;
-        headings = extractPdfHeadings(pdfData);
-      } else {
-        // Get page count separately
-        const pdfData = await pdfParse(dataBuffer);
-        result.totalPages = pdfData.numpages || null;
+      let headings = [];
+
+      // 1) Try advanced font-size based extraction (non-fatal on error)
+      try {
+        const advancedHeadings = await extractPdfHeadingsAdvanced(dataBuffer);
+        if (advancedHeadings && advancedHeadings.length > 0) {
+          headings = advancedHeadings;
+        }
+      } catch (advErr) {
+        console.error('Advanced PDF heading extraction failed:', advErr.message);
       }
-      
+
+      // 2) Always try to get page count + fallback headings via pdf-parse,
+      //    but swallow errors like \"bad XRef entry\" so the request still succeeds.
+      try {
+        const pdfData = await pdfParse(dataBuffer);
+        result.totalPages = pdfData.numpages || null;
+
+        if (!headings || headings.length === 0) {
+          headings = extractPdfHeadings(pdfData);
+        }
+      } catch (parseErr) {
+        console.error('pdf-parse failed (non-fatal):', parseErr.message);
+        // Keep totalPages as null and use whatever headings we already have.
+      }
+
       result.headings = headings || [];
       
     } else if (fileExt === '.docx') {
