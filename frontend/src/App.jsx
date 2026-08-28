@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react'
 import './App.css'
+import TargetCursor from './TargetCursor'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000'
 
@@ -92,6 +93,7 @@ function App() {
 
   return (
     <div className="app">
+      <TargetCursor spinDuration={2} hideDefaultCursor={true} parallaxOn={true} />
       {/* Hero Section */}
       <section className="hero">
         <div className="hero-content">
@@ -112,11 +114,11 @@ function App() {
       <section className="main-content">
         <div className="container">
           {/* Upload Card */}
-          <div className="upload-card">
+          <div className="upload-card cursor-target">
             {!result ? (
               <>
                 <div
-                  className={`upload-area ${isDragging ? 'dragging' : ''}`}
+                  className={`upload-area cursor-target ${isDragging ? 'dragging' : ''}`}
                   onDrop={handleDrop}
                   onDragOver={handleDragOver}
                   onDragLeave={handleDragLeave}
@@ -175,7 +177,7 @@ function App() {
                       Cancel
                     </button>
                     <button
-                      className="btn btn-primary"
+                      className="btn btn-primary cursor-target"
                       onClick={handleUpload}
                       disabled={isUploading}
                     >
@@ -248,7 +250,7 @@ function App() {
 
           {/* Features Section */}
           <div className="features-grid">
-            <div className="feature-card">
+            <div className="feature-card cursor-target">
               <div className="feature-icon">
                 <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -261,7 +263,7 @@ function App() {
               </p>
             </div>
 
-            <div className="feature-card">
+            <div className="feature-card cursor-target">
               <div className="feature-icon">
                 <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
@@ -274,7 +276,7 @@ function App() {
               </p>
             </div>
 
-            <div className="feature-card">
+            <div className="feature-card cursor-target">
               <div className="feature-icon">
                 <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="12" r="10" />
